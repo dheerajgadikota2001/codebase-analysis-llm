@@ -1,0 +1,17 @@
+# Never commit secrets
+.env
+
+# The cloned target repository (re-created on every fresh run)
+workdir/
+
+# Cached per-file analyses (local speed/cost optimization, not a deliverable)
+cache/
+
+# One-off local scratch files
+keytest_tmp.py
+
+# Python noise
+__pycache__/
+*.pyc
+.venv/
+venv/

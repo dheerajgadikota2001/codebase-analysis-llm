@@ -1,0 +1,16 @@
+# LLM orchestration
+langchain>=0.3
+langchain-anthropic>=0.3
+langchain-google-genai>=2.0     # Gemini provider (free tier via AI Studio)
+langchain-openai>=0.3           # OpenAI-compatible endpoints (NVIDIA NIM, Groq...)
+langchain-text-splitters>=0.3
+langgraph>=0.2
+
+# Data validation / structured output schemas
+pydantic>=2.7
+
+# Loads ANTHROPIC_API_KEY from a local .env file
+python-dotenv>=1.0
+
+# Test runner (all tests run offline - no API key or tokens needed)
+pytest>=8.0
