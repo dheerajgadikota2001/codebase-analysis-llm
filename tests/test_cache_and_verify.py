@@ -38,7 +38,7 @@ def test_real_method_is_verified():
     analysis = fake_analysis(
         [MethodInfo(name="getCustomer", signature="s", description="d")]
     )
-    result = verify_analyses([analysis], [make_file()])
+    result, _ = verify_analyses([analysis], [make_file()])
     assert result["methods_verified"] == 1
     assert result["verification_rate_percent"] == 100.0
 
@@ -47,7 +47,7 @@ def test_hallucinated_method_is_caught():
     analysis = fake_analysis(
         [MethodInfo(name="launchRocket", signature="s", description="d")]
     )
-    result = verify_analyses([analysis], [make_file()])
+    result, _ = verify_analyses([analysis], [make_file()])
     assert result["methods_verified"] == 0
     assert result["unverified_methods"][0]["method"] == "launchRocket"
 
@@ -55,8 +55,27 @@ def test_hallucinated_method_is_caught():
 def test_unknown_file_path_is_flagged():
     bad = FileAnalysis(file_path="does/not/Exist.java", layer="other",
                        summary="s", key_methods=[])
-    result = verify_analyses([bad], [make_file()])
+    result, confidence = verify_analyses([bad], [make_file()])
     assert "does/not/Exist.java" in result["unknown_file_paths_reported_by_llm"]
+    # A made-up file gets zero confidence, not silence.
+    assert confidence["does/not/Exist.java"]["score_percent"] == 0.0
+
+
+def test_per_file_confidence_scores():
+    # One real method + one hallucinated method = 50% confidence for the file.
+    analysis = fake_analysis([
+        MethodInfo(name="getCustomer", signature="s", description="real"),
+        MethodInfo(name="launchRocket", signature="s", description="fake"),
+    ])
+    _, confidence = verify_analyses([analysis], [make_file()])
+    entry = confidence["a/service/CustomerService.java"]
+    assert entry["score_percent"] == 50.0
+
+    # A file with no extracted methods has nothing checkable - the score is
+    # explicitly None (unknown), never a misleading 100%.
+    empty = fake_analysis([])
+    _, confidence = verify_analyses([empty], [make_file()])
+    assert confidence["a/service/CustomerService.java"]["score_percent"] is None
 
 
 # ---------------------------------------------------------------------------

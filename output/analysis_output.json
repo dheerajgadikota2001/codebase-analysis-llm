@@ -1,7 +1,7 @@
 {
   "analysis_metadata": {
     "repository": "https://github.com/codejsha/spring-rest-sakila.git",
-    "analyzed_at": "2026-07-21T19:21:51.333027+00:00",
+    "analyzed_at": "2026-07-22T13:16:46.756717+00:00",
     "llm_models": {
       "provider": "anthropic",
       "smart": "claude-sonnet-4-5",
@@ -14,50 +14,45 @@
   "run_stats": {
     "stage_timings_seconds": {
       "ingest": 0.08,
-      "metrics": 0.45,
-      "check_cache": 0.05,
+      "metrics": 0.47,
+      "check_cache": 0.06,
       "plan_batches": 0.0,
-      "analyze": 5.33,
+      "analyze": 0.0,
       "verify": 0.02,
-      "overview": 24.19
+      "overview": 28.13
     },
     "llm_usage": {
       "usage_by_model": {
-        "claude-haiku-4-5": {
-          "calls": 1,
-          "input_tokens": 3898,
-          "output_tokens": 334,
-          "estimated_cost_usd": 0.0056
-        },
         "claude-sonnet-4-5": {
           "calls": 1,
           "input_tokens": 13380,
-          "output_tokens": 975,
-          "estimated_cost_usd": 0.0548
+          "output_tokens": 1034,
+          "estimated_cost_usd": 0.0556
         }
       },
-      "total_estimated_cost_usd": 0.0604,
+      "total_estimated_cost_usd": 0.0556,
       "failed_batches": []
     }
   },
   "project_overview": {
     "purpose": "The spring-rest-sakila project is a comprehensive RESTful API built on top of the classic Sakila sample database (a DVD rental store domain model). It demonstrates modern Spring Boot application development by exposing a complete set of REST endpoints for managing a DVD rental business, including catalog management (films, actors, categories), customer management, rental transactions, payments, staff, stores, and location data. The application showcases HATEOAS principles with HAL-formatted responses, JWT-based authentication and authorization, and advanced querying capabilities. It serves as both a functional DVD rental management system and a reference implementation for building enterprise-grade REST APIs with Spring Boot.",
-    "architecture": "The application follows a clean layered architecture with clear separation of concerns. Controllers handle HTTP requests and delegate to service layer components that contain business logic. Services interact with repositories for data access, which are implemented using Spring Data JPA with custom QueryDSL and Blaze-Persistence extensions for complex queries. Entities represent the database schema with JPA mappings, while DTOs handle data transfer between layers. MapStruct mappers provide bidirectional conversion between entities and DTOs. HATEOAS assemblers transform DTOs into HAL-compliant representation models with hypermedia links. The architecture supports cross-cutting concerns through Spring Security filters for JWT authentication, global exception handling, MDC-based request tracing, and Redis-based caching. Custom JPA attribute converters bridge between domain enums and database representations.",
+    "architecture": "The application follows a clean layered architecture with clear separation of concerns. Controllers handle HTTP requests and delegate to service layer components that contain business logic. Services interact with repositories for data persistence, which are implemented using Spring Data JPA with custom QueryDSL and Blaze-Persistence extensions for complex queries. JPA entities represent the database schema, while DTOs handle data transfer between layers. MapStruct mappers provide bidirectional entity-DTO conversions. HATEOAS assemblers transform DTOs into HAL-compliant representation models with hypermedia links. The architecture supports multiple cross-cutting concerns including JWT authentication (via custom filters and providers), Redis-based caching, MDC-based request tracing, and centralized exception handling. The domain is organized into service modules (auth, catalog, customer, location, payment, rental, staff, store) with shared common components.",
     "tech_stack": [
       "Spring Boot",
       "Spring Data JPA",
       "Spring Security",
       "Spring HATEOAS",
+      "Spring Cache with Redis",
       "QueryDSL (JPA and SQL)",
       "Blaze-Persistence",
       "MapStruct",
-      "JWT (JJWT library)",
-      "Redis (caching)",
+      "JJWT (JWT tokens)",
       "Jackson (JSON serialization)",
       "Lombok",
-      "BCrypt (password encoding)",
-      "JTS (spatial geometry)",
-      "MySQL"
+      "BCrypt password encoding",
+      "JTS (Java Topology Suite for spatial data)",
+      "MySQL database",
+      "SLF4J/Logback logging"
     ],
     "main_features": [
       "JWT-based authentication and role-based authorization (READ, WRITE, MANAGE, ADMIN roles)",
@@ -69,26 +64,28 @@
       "Customer payment and rental history tracking with date and status filtering",
       "Sales reporting aggregated by category and by store",
       "Store inventory checking and staff assignment management",
-      "HATEOAS hypermedia links in all responses following HAL specification",
-      "Redis-based caching for frequently accessed data",
+      "HATEOAS hypermedia links for resource navigation",
+      "Redis caching for frequently accessed data",
       "Full-text search support for film titles and descriptions",
-      "Pagination support across all list endpoints"
+      "Spatial data support for location coordinates"
     ],
     "noteworthy_aspects": [
-      "Zero high-complexity files across 188 files analyzed, indicating well-structured and maintainable code",
-      "Extensive use of HATEOAS with dedicated assembler classes for each domain entity, providing comprehensive hypermedia navigation",
-      "Sophisticated query layer combining Spring Data JPA, QueryDSL, and Blaze-Persistence for complex aggregations and filtering",
-      "Custom repository pattern with separate interfaces and implementations for complex queries, though many custom repository implementations are empty placeholders",
-      "Comprehensive DTO layer with nested inner classes (e.g., Actor, ActorRequest, ActorResponse) for different use cases",
-      "Enum-based domain modeling for categories, countries, languages, ratings, and special features with efficient lookup maps",
-      "Custom JPA attribute converters for seamless enum and collection serialization",
-      "Updatable interface pattern allowing entities to be partially updated from DTOs",
-      "Global exception handling with standardized error responses using Spring's ProblemDetail",
-      "MDC-based request tracing for distributed logging correlation",
-      "Role-based access control with granular permissions (e.g., ROLE_MANAGE for read, ROLE_ADMIN for write)",
-      "Some service methods are defined but not implemented (return null or empty), suggesting work in progress",
-      "Spatial data support using JTS geometry for location coordinates",
-      "Custom Jackson serializers for null-to-empty-string conversion and LocalDate year formatting"
+      "Comprehensive HATEOAS implementation with 16 custom assemblers providing HAL-formatted responses with hypermedia links",
+      "Advanced repository pattern with custom QueryDSL and Blaze-Persistence implementations for complex queries and aggregations",
+      "Extensive use of Java enums with database converters for type-safe domain modeling (Category, Country, Language, FilmRating, SpecialFeature, UserRole)",
+      "MapStruct-based mapping layer with custom qualifiers and specialized mapping methods",
+      "Redis caching with JSON serialization and 1-minute TTL for performance optimization",
+      "JWT authentication with custom Spring Security filters, providers, and tokens",
+      "MDC-based distributed tracing with unique request IDs for log correlation",
+      "Centralized exception handling with standardized ProblemDetail error responses",
+      "Role-based access control with granular permissions (ROLE_MANAGE for read operations, ROLE_ADMIN for write operations)",
+      "Embedded value objects (FullName) for reusable domain components",
+      "Custom Jackson serializers for specialized formatting (null-to-empty-string, year-only dates)",
+      "Updatable interface pattern for partial entity updates",
+      "Well-organized domain-driven design with service modules aligned to business capabilities",
+      "No high-complexity files despite 188 files and nearly 10,000 lines of code, indicating good code quality and maintainability",
+      "Some repository implementations are stubs (CustomAddressRepositoryImpl returns null/empty), suggesting ongoing development",
+      "Comprehensive validation using Bean Validation annotations throughout DTOs"
     ]
   },
   "verification": {
@@ -283,6 +280,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -318,6 +319,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 0.0,
+        "basis": "0 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -354,6 +359,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 33.3,
+        "basis": "1 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -373,6 +382,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -392,6 +405,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -418,6 +435,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 0.0,
+        "basis": "0 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -438,6 +459,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -469,6 +494,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 0.0,
+        "basis": "0 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -495,6 +524,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 0.0,
+        "basis": "0 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -519,6 +552,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -539,6 +576,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -563,6 +604,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -587,6 +632,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -606,6 +655,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -624,6 +677,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -642,6 +699,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -686,6 +747,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "5 of 5 extracted methods confirmed in source"
       }
     },
     {
@@ -721,6 +786,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -756,6 +825,10 @@
         "max_nesting_depth": 3,
         "decision_points": 3,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -773,6 +846,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -790,6 +867,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -815,6 +896,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -845,6 +930,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -875,6 +964,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -905,6 +998,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -942,6 +1039,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -983,6 +1084,10 @@
         "max_nesting_depth": 3,
         "decision_points": 5,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -1012,6 +1117,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1041,6 +1150,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1091,6 +1204,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "6 of 6 extracted methods confirmed in source"
       }
     },
     {
@@ -1128,6 +1245,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -1155,6 +1276,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -1179,6 +1304,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -1208,6 +1337,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1230,6 +1363,10 @@
         "max_nesting_depth": 3,
         "decision_points": 4,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -1261,6 +1398,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1287,6 +1428,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 0.0,
+        "basis": "0 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -1310,6 +1455,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -1339,6 +1488,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1362,6 +1515,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -1386,6 +1543,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -1415,6 +1576,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1439,6 +1604,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -1468,6 +1637,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1519,6 +1692,10 @@
         "max_nesting_depth": 2,
         "decision_points": 3,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "6 of 6 extracted methods confirmed in source"
       }
     },
     {
@@ -1560,6 +1737,10 @@
         "max_nesting_depth": 2,
         "decision_points": 3,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -1589,6 +1770,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1618,6 +1803,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1647,6 +1836,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1668,6 +1861,10 @@
         "max_nesting_depth": 3,
         "decision_points": 5,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -1689,6 +1886,10 @@
         "max_nesting_depth": 3,
         "decision_points": 7,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -1710,6 +1911,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -1732,6 +1937,10 @@
         "max_nesting_depth": 3,
         "decision_points": 6,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -1756,6 +1965,10 @@
         "max_nesting_depth": 3,
         "decision_points": 15,
         "complexity_rating": "moderate"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -1792,6 +2005,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -1828,6 +2045,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -1864,6 +2085,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -1895,6 +2120,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -1931,6 +2160,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -1962,6 +2195,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -2001,6 +2238,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -2038,6 +2279,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -2068,6 +2313,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -2098,6 +2347,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -2140,6 +2393,10 @@
         "max_nesting_depth": 4,
         "decision_points": 6,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -2164,6 +2421,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -2181,6 +2442,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2198,6 +2463,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2215,6 +2484,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2238,6 +2511,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -2255,6 +2532,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2309,6 +2590,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "7 of 7 extracted methods confirmed in source"
       }
     },
     {
@@ -2375,6 +2660,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "9 of 9 extracted methods confirmed in source"
       }
     },
     {
@@ -2392,6 +2681,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2409,6 +2702,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2426,6 +2723,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2443,6 +2744,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2460,6 +2765,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2477,6 +2786,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2526,6 +2839,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "6 of 6 extracted methods confirmed in source"
       }
     },
     {
@@ -2576,6 +2893,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "6 of 6 extracted methods confirmed in source"
       }
     },
     {
@@ -2592,6 +2913,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2608,6 +2933,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2625,6 +2954,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2643,6 +2976,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2688,6 +3025,10 @@
         "max_nesting_depth": 3,
         "decision_points": 4,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "5 of 5 extracted methods confirmed in source"
       }
     },
     {
@@ -2706,6 +3047,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2751,6 +3096,10 @@
         "max_nesting_depth": 3,
         "decision_points": 4,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "5 of 5 extracted methods confirmed in source"
       }
     },
     {
@@ -2775,6 +3124,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -2799,6 +3152,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -2840,6 +3197,10 @@
         "max_nesting_depth": 2,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -2862,6 +3223,10 @@
         "max_nesting_depth": 3,
         "decision_points": 5,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2885,6 +3250,10 @@
         "max_nesting_depth": 3,
         "decision_points": 7,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -2923,6 +3292,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -2953,6 +3326,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -2969,6 +3346,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3006,6 +3387,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -3046,6 +3431,10 @@
         "max_nesting_depth": 3,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -3064,6 +3453,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3104,6 +3497,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -3133,6 +3530,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -3157,6 +3558,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3198,6 +3603,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -3227,6 +3636,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -3257,6 +3670,10 @@
         "max_nesting_depth": 4,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -3286,6 +3703,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -3306,6 +3727,10 @@
         "max_nesting_depth": 3,
         "decision_points": 7,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3326,6 +3751,10 @@
         "max_nesting_depth": 3,
         "decision_points": 7,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3345,6 +3774,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3365,6 +3798,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3404,6 +3841,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -3431,6 +3872,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3457,6 +3902,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3483,6 +3932,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3513,6 +3966,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -3538,6 +3995,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3554,6 +4015,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3571,6 +4036,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3588,6 +4057,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3605,6 +4078,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3633,6 +4110,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -3662,6 +4143,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -3679,6 +4164,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3697,6 +4186,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3714,6 +4207,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3732,6 +4229,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3749,6 +4250,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3767,6 +4272,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3785,6 +4294,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3825,6 +4338,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -3849,6 +4366,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3885,6 +4406,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -3905,6 +4430,10 @@
         "max_nesting_depth": 3,
         "decision_points": 7,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -3932,6 +4461,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3957,6 +4490,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -3974,6 +4511,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4014,6 +4555,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -4049,6 +4594,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -4067,6 +4616,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4102,6 +4655,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -4126,6 +4683,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4168,6 +4729,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -4188,6 +4753,10 @@
         "max_nesting_depth": 3,
         "decision_points": 9,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4215,6 +4784,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4261,6 +4834,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "5 of 5 extracted methods confirmed in source"
       }
     },
     {
@@ -4279,6 +4856,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4296,6 +4877,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4316,6 +4901,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4340,6 +4929,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4358,6 +4951,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4400,6 +4997,10 @@
         "max_nesting_depth": 3,
         "decision_points": 4,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -4424,6 +5025,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4453,6 +5058,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -4494,6 +5103,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -4514,6 +5127,10 @@
         "max_nesting_depth": 3,
         "decision_points": 6,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4534,6 +5151,10 @@
         "max_nesting_depth": 3,
         "decision_points": 7,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4562,6 +5183,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4593,6 +5218,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -4610,6 +5239,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4635,6 +5268,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -4670,6 +5307,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "3 of 3 extracted methods confirmed in source"
       }
     },
     {
@@ -4688,6 +5329,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4728,6 +5373,10 @@
         "max_nesting_depth": 3,
         "decision_points": 1,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -4758,6 +5407,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -4783,6 +5436,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4808,6 +5465,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -4838,6 +5499,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -4869,6 +5534,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -4921,6 +5590,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "6 of 6 extracted methods confirmed in source"
       }
     },
     {
@@ -4941,6 +5614,10 @@
         "max_nesting_depth": 3,
         "decision_points": 6,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4961,6 +5638,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -4981,6 +5662,10 @@
         "max_nesting_depth": 3,
         "decision_points": 5,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5001,6 +5686,10 @@
         "max_nesting_depth": 3,
         "decision_points": 7,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5023,6 +5712,10 @@
         "max_nesting_depth": 3,
         "decision_points": 6,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5050,6 +5743,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -5077,6 +5774,10 @@
         "max_nesting_depth": 2,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -5102,6 +5803,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -5127,6 +5832,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "1 of 1 extracted methods confirmed in source"
       }
     },
     {
@@ -5156,6 +5865,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -5174,6 +5887,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5191,6 +5908,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5208,6 +5929,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5243,6 +5968,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     },
     {
@@ -5298,6 +6027,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "7 of 7 extracted methods confirmed in source"
       }
     },
     {
@@ -5315,6 +6048,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5344,6 +6081,10 @@
         "max_nesting_depth": 2,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "2 of 2 extracted methods confirmed in source"
       }
     },
     {
@@ -5362,6 +6103,10 @@
         "max_nesting_depth": 1,
         "decision_points": 0,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": null,
+        "basis": "no checkable claims (no key methods extracted)"
       }
     },
     {
@@ -5403,6 +6148,10 @@
         "max_nesting_depth": 3,
         "decision_points": 2,
         "complexity_rating": "low"
+      },
+      "extraction_confidence": {
+        "score_percent": 100.0,
+        "basis": "4 of 4 extracted methods confirmed in source"
       }
     }
   ]

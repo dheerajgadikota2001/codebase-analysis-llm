@@ -28,7 +28,7 @@ from typing import Optional, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from . import cache, chunking, config, llm_analyzer, metrics, repo_loader, verify
+from . import cache, chunking, config, llm_analyzer, metrics, repo_loader, report, verify
 from .log import get_logger
 from .schemas import FileAnalysis, ProjectOverview, SourceFile
 
@@ -81,6 +81,7 @@ class PipelineState(TypedDict, total=False):
     analyses: list[FileAnalysis]        # LLM's per-file knowledge
     llm_stats: dict                     # token usage, cost, failed batches
     verification: dict                  # mechanical fact-check results
+    confidence_by_file: dict            # per-file extraction confidence scores
     overview: Optional[ProjectOverview] # LLM's whole-project summary
     stage_timings: dict                 # seconds spent in each stage
 
@@ -156,8 +157,10 @@ def analyze_node(state: PipelineState) -> PipelineState:
 @timed
 def verify_node(state: PipelineState) -> PipelineState:
     """Stage 6: mechanically fact-check the LLM's output against the source."""
-    verification = verify.verify_analyses(state.get("analyses") or [], state["files"])
-    return {"verification": verification}
+    verification, confidence_by_file = verify.verify_analyses(
+        state.get("analyses") or [], state["files"]
+    )
+    return {"verification": verification, "confidence_by_file": confidence_by_file}
 
 
 @timed
@@ -193,14 +196,18 @@ def overview_node(state: PipelineState) -> PipelineState:
 
 @timed
 def write_output_node(state: PipelineState) -> PipelineState:
-    """Stage 8: assemble everything into the final JSON file."""
+    """Stage 8: assemble everything into the final JSON file, plus a
+    human-readable Markdown version of the same content."""
     output_path = Path(state["output_path"])
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    report = _assemble_report(state)
-    output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-
+    assembled = _assemble_report(state)
+    output_path.write_text(json.dumps(assembled, indent=2), encoding="utf-8")
     logger.info("Structured output written to %s", output_path)
+
+    # Same information, formatted for people: ANALYSIS_REPORT.md next to
+    # the JSON. Generated from the assembled report - never computed twice.
+    report.write_report(assembled, str(output_path.with_name("ANALYSIS_REPORT.md")))
     return {}
 
 
@@ -240,11 +247,16 @@ def _assemble_report(state: PipelineState) -> dict:
     # Index the metrics by file path so we can join them with the LLM output.
     metrics_by_path = {f.path: f.metrics for f in files}
 
+    confidence_by_file = state.get("confidence_by_file") or {}
+
     file_entries = []
     for analysis in sorted(analyses, key=lambda a: a.file_path):
         entry = analysis.model_dump()
         m = metrics_by_path.get(analysis.file_path.split("#chunk-")[0])
         entry["metrics"] = m.model_dump() if m else None
+        # Attach the per-file confidence score, so every entry carries its
+        # own "how much of this was mechanically confirmed" signal.
+        entry["extraction_confidence"] = confidence_by_file.get(analysis.file_path)
         file_entries.append(entry)
 
     # Aggregate statistics computed from the deterministic metrics.

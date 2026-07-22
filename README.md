@@ -4,6 +4,25 @@ A Python program that analyzes the [spring-rest-sakila](https://github.com/codej
 
 Built with **LangChain** (LLM integration, Java-aware code splitting, structured output) and **LangGraph** (pipeline orchestration).
 
+## At a glance
+
+**What it does:** point it at a Git repository, run one command, and it produces a structured JSON "map" of the codebase — what the project is, what every file does, the key methods with plain-English descriptions, and where the complexity lives.
+
+**How, in one paragraph:** the program clones the repo, reads all 188 Java files, groups them into small token-safe batches, and sends each batch to an LLM with a strict response schema (so the output is always valid JSON, never free-form text). Extracted facts are then mechanically fact-checked against the real source code, results are cached by content hash so re-runs only pay for changed files, and a final LLM pass writes the project-level overview.
+
+**Results on the target repo:**
+
+| | |
+|---|---|
+| Files analyzed | 188 / 188 |
+| Methods extracted & described | 297 |
+| Extraction accuracy (mechanically verified against source) | 96.6% |
+| Cost of a full run | ~$0.85 |
+| Cost of an unchanged re-run (content-hash cache) | ~$0.06 |
+| Offline tests (no API key needed) | 21 passing |
+
+**Run it:** `pip install -r requirements.txt`, put an API key in `.env`, then `python main.py`. No key? `python main.py --dry-run` exercises everything except the LLM calls, free. Full details below.
+
 ## How it works
 
 The analysis runs as an explicit eight-stage pipeline, modeled as a LangGraph state graph:
@@ -20,27 +39,27 @@ The analysis runs as an explicit eight-stage pipeline, modeled as a LangGraph st
              vs source)    summary)
 ```
 
-**1. Ingest** — clones the repo (shallow, `--depth 1`) and loads every `.java` file under `src/main/java`. Each file's architectural layer (controller / service / repository / entity / dto / …) is inferred from its package path, which the target repo follows very consistently.
+**1. Ingest** — downloads the repository (`git clone`) and reads every `.java` file under `src/main/java`. Each file gets labeled with its role — controller, service, repository, dto, etc. — worked out from its folder path.
 
-**2. Metrics (deterministic, no LLM)** — lines of code, method counts, brace-nesting depth, and decision points (if/for/while/case/catch/ternary — the basis of cyclomatic complexity) are computed with plain Python. Counting is a job for code, not a language model; the LLM later receives these numbers as grounded context instead of being asked to guess them.
+**2. Metrics (plain Python, no LLM)** — counts things about every file: lines of code, number of methods, how deeply the code nests, and how many branching points it has (the basis of cyclomatic complexity). Principle: never ask an AI to count — code counts, the AI later *comments* on the numbers.
 
-**3. Check cache (incremental analysis)** — every file's content is fingerprinted with SHA-256. Files whose fingerprint already has a stored analysis (from a previous run, same model) are loaded from the local `cache/` folder for free; only new or changed files continue to the LLM. First run analyzes everything; an unchanged re-run makes **zero** API calls; after editing 3 files, only those 3 are re-analyzed. This mirrors the incremental-sync pattern used by production data-ingestion pipelines. Disable with `--no-cache`.
+**3. Check cache (don't pay twice)** — every file's content gets a fingerprint (SHA-256 hash). If a file was already analyzed on a previous run and hasn't changed, its saved analysis is loaded from disk for free. Only new or edited files go to the LLM. In practice: first run ~$0.85, unchanged re-run ~$0.06 and seconds instead of minutes. Disable with `--no-cache`.
 
-**4. Plan batches (token-limit handling)** — the ~190 files are packed into ~25–30 batches. Each batch stays under a configurable token budget (default 12k estimated tokens, using the standard ~4 chars/token heuristic with a safety margin) and contains files from the same layer, so every LLM request is small, focused, and thematically consistent. Any single file larger than the per-request limit is split on class/method boundaries using LangChain's Java-aware `RecursiveCharacterTextSplitter` — a safety net in this repo (largest file ≈ 380 lines), but it makes the pipeline robust for bigger codebases.
+**4. Plan batches (staying under token limits)** — the whole repo doesn't fit in one AI request, so files are packed into small batches. Each batch stays under a token budget (~12k estimated tokens, using the standard ~4 characters-per-token rule with a safety margin), holds at most 12 files (so the *response* can't overflow either), and only contains files of the same role — focused requests give more accurate answers. If a single file were ever too big for one request, a Java-aware splitter cuts it at class/method boundaries as a fallback.
 
-**5. Analyze (LLM "map" phase)** — one structured request per batch, run with bounded parallelism (`chain.batch`, max 4 concurrent). Three cost/quality features are built in:
+**5. Analyze (the LLM reads the code)** — each batch goes to Claude with strict instructions and a **required response format**: a Pydantic schema is bound to the model (`with_structured_output`), so the reply is always valid JSON in exactly our shape — a summary, key methods with signatures and plain-English descriptions, and noteworthy observations for every file. Three cost/quality features are built in:
 
-- *Model routing*: batches from boilerplate layers (DTOs, entities, mappers, constants — 93 of the 188 files) go to the cheaper fast model (Haiku); batches with business logic (controllers, services, security) go to the smart model (Sonnet). Roughly halves the cost with no measurable quality loss on pattern-heavy code.
-- *Project map in every prompt*: a compact folder-structure map (~78 lines) is included with each request, so when the model reads `ActorController.java` it already knows `ActorService.java` exists next door and can describe how the layers connect.
-- *Graceful failures*: `return_exceptions=True` means a batch that fails even after automatic retries is logged and recorded in the output (with the affected file list) instead of crashing the run.
+- *Model routing*: simple, repetitive files (DTOs, entities, mappers — about half the repo) go to the cheaper model (Haiku); files with real business logic (controllers, services, security) go to the stronger model (Sonnet). Roughly halves the cost without hurting quality.
+- *Project map in every prompt*: each request includes a compact map of the repo's folder structure, so the model reading `ActorController.java` already knows `ActorService.java` exists next door and can explain how they connect.
+- *Failures don't crash the run*: a batch that keeps failing is logged and recorded in the output (with its file list). If a cheap-model batch fails validation, it's automatically retried on the stronger model before being declared failed.
 
-The Pydantic schema `BatchAnalysis` is bound to the model via `with_structured_output`, so Claude must reply in exactly that JSON shape; responses failing validation are recorded as failures, never silently accepted. Fresh results are written to the cache for future runs, and every response's real token counts are tracked for the cost report.
+Fresh results are saved to the cache for future runs, and every response's real token count is recorded for the cost report.
 
-**6. Verify (self-checking the LLM)** — LLMs can hallucinate, so extracted facts that are mechanically checkable get mechanically checked: every method the LLM reported is searched for in the actual source file it was attributed to. The output JSON includes a verification rate (e.g. "96% of extracted methods confirmed in source") plus the list of unconfirmed items for human review — a small built-in evaluation harness. (Some legitimately unconfirmed items exist: e.g. Lombok's `@Builder` generates methods at compile time that never appear in source text.)
+**6. Verify (fact-check the AI)** — LLMs can make things up, so everything mechanically checkable gets mechanically checked: every method the LLM claims to have found is searched for in the actual source file. The output includes the verification rate (96.6% on this repo) plus a list of unconfirmed items for human review. (A few "unconfirmed" ones are legitimate — e.g. Lombok generates some methods at compile time, so they never appear in the source text.)
 
-**7. Overview (LLM "reduce" phase)** — a single final call synthesizes the *per-file summaries* (not the raw code — that's the token-efficiency trick) plus the aggregate metrics into a project-level overview: purpose, architecture, tech stack, main features, and noteworthy aspects.
+**7. Overview (zoom out)** — one final LLM call reads all the per-file *summaries* (not the raw code — far cheaper) plus the aggregate metrics, and writes the project-level story: purpose, architecture, tech stack, main features, noteworthy aspects.
 
-**8. Write output** — LLM knowledge, verification results, deterministic metrics, and run statistics (per-stage timings, real token usage per model, estimated dollar cost, any failed batches) are joined into one JSON document: `output/analysis_output.json`.
+**8. Write output** — everything is combined into one JSON document: `output/analysis_output.json`. It includes the analysis itself, the verification results, the complexity metrics, and the run's own stats (how long each stage took, tokens used per model, estimated dollar cost). Alongside it, the same content is rendered as a human-readable Markdown report — **`output/ANALYSIS_REPORT.md`** — organized by layer with summaries, method tables, and per-file confidence, so people can read the results like a document while machines consume the JSON. One source of truth, two presentations.
 
 Progress is reported through Python's `logging` library (timestamps + severity + stage name on every line), and the run ends with a printed summary of total time, tokens, and estimated cost.
 
@@ -75,6 +94,13 @@ python main.py --no-cache             # ignore cached analyses, re-analyze all
 
 Tip: run `python main.py` twice — the second run completes in seconds with zero API calls, because every unchanged file is served from the content-hash cache.
 
+**Bonus — ask questions about the codebase.** Once the analysis exists, `ask.py` demonstrates what the extracted knowledge enables: plain-English Q&A grounded in the pipeline's output (the summaries fit in one context window, so no vector store is needed at this scale):
+
+```bash
+python ask.py "Which files handle payments?"
+python ask.py "How does authentication work in this project?"
+```
+
 Run the test suite (fully offline — no API key, no tokens):
 
 ```bash
@@ -105,6 +131,8 @@ pytest
       "summary": "...",
       "key_methods": [ { "name": "...", "signature": "...", "description": "..." } ],
       "noteworthy": [ "..." ],
+      "extraction_confidence": { "score_percent": 100.0,
+                                 "basis": "4 of 4 extracted methods confirmed in source" },
       "metrics": { "lines_of_code": ..., "method_count": ..., "max_nesting_depth": ...,
                    "decision_points": ..., "complexity_rating": "low|moderate|high" }
     }
@@ -124,6 +152,7 @@ pytest
 - **Resilience**: one failed batch is logged and recorded — with the affected files listed in the output for follow-up — rather than crashing the run; combined with caching, an interrupted run resumes where it left off.
 - **Offline test suite**: 20 pytest tests prove the deterministic stages (metrics, batching, cache, verification) without burning a single token.
 - **Self-verifying output**: extracted method names are mechanically confirmed against the real source, and the accuracy rate is published in the output — a built-in evaluation harness instead of blind trust in the LLM.
+- **Per-entry confidence scores**: every file entry carries its own `extraction_confidence` — the share of that file's claims that were mechanically confirmed (with an explicit "nothing checkable" state instead of a misleading 100%). A consumer can filter or human-review low-confidence entries rather than trusting all output equally.
 - **Incremental, resumable analysis**: content-hash caching means re-runs only pay for changed files; an interrupted run loses only its in-flight batches, since completed files are already cached.
 - **Secrets hygiene**: the API key lives in a git-ignored `.env`; the code fails early with a clear message if it's missing.
 - **Reproducibility for reviewers**: `--dry-run` exercises the whole non-LLM pipeline with zero cost and no key.
